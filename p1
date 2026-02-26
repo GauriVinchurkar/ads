@@ -1,0 +1,168 @@
+#include <iostream>
+using namespace std;
+
+struct Node {
+    int bookID;
+    Node* left;
+    Node* right;
+};
+
+Node* createNode(int id) {
+    Node* newNode = new Node();
+    newNode->bookID = id;
+    newNode->left = newNode->right = NULL;
+    return newNode;
+}
+
+// Insert
+Node* insert(Node* root, int id) {
+    if (root == NULL)
+        return createNode(id);
+
+    if (id < root->bookID)
+        root->left = insert(root->left, id);
+    else if (id > root->bookID)
+        root->right = insert(root->right, id);
+
+    return root;
+}
+
+// Search
+bool search(Node* root, int id) {
+    if (root == NULL)
+        return false;
+
+    if (root->bookID == id)
+        return true;
+
+    if (id < root->bookID)
+        return search(root->left, id);
+    else
+        return search(root->right, id);
+}
+
+// Find minimum node
+Node* findMin(Node* root) {
+    while (root->left != NULL)
+        root = root->left;
+    return root;
+}
+
+// Delete
+Node* deleteNode(Node* root, int id) {
+    if (root == NULL)
+        return root;
+
+    if (id < root->bookID)
+        root->left = deleteNode(root->left, id);
+    else if (id > root->bookID)
+        root->right = deleteNode(root->right, id);
+    else {
+        if (root->left == NULL) {
+            Node* temp = root->right;
+            delete root;
+            return temp;
+        }
+        else if (root->right == NULL) {
+            Node* temp = root->left;
+            delete root;
+            return temp;
+        }
+
+        Node* temp = findMin(root->right);
+        root->bookID = temp->bookID;
+        root->right = deleteNode(root->right, temp->bookID);
+    }
+    return root;
+}
+
+// Inorder Traversal
+void inorder(Node* root) {
+    if (root != NULL) {
+        inorder(root->left);
+        cout << root->bookID << " ";
+        inorder(root->right);
+    }
+}
+
+// Range Query
+void rangeQuery(Node* root, int low, int high) {
+    if (root == NULL)
+        return;
+
+    if (low < root->bookID)
+        rangeQuery(root->left, low, high);
+
+    if (root->bookID >= low && root->bookID <= high)
+        cout << root->bookID << " ";
+
+    if (high > root->bookID)
+        rangeQuery(root->right, low, high);
+}
+
+int main() {
+    Node* root = NULL;
+    int choice, id, low, high;
+
+    do {
+        cout << "\n--- Library Management System (BST) ---\n";
+        cout << "1. Insert Book\n";
+        cout << "2. Search Book\n";
+        cout << "3. Delete Book\n";
+        cout << "4. Display All Books (Sorted)\n";
+        cout << "5. Range Query\n";
+        cout << "6. Exit\n";
+        cout << "Enter your choice: ";
+        cin >> choice;
+
+        switch (choice) {
+
+        case 1:
+            cout << "Enter Book ID to insert: ";
+            cin >> id;
+            root = insert(root, id);
+            cout << "Book Inserted Successfully!\n";
+            break;
+
+        case 2:
+            cout << "Enter Book ID to search: ";
+            cin >> id;
+            if (search(root, id))
+                cout << "Book Found!\n";
+            else
+                cout << "Book Not Found!\n";
+            break;
+
+        case 3:
+            cout << "Enter Book ID to delete: ";
+            cin >> id;
+            root = deleteNode(root, id);
+            cout << "Book Deleted (if existed).\n";
+            break;
+
+        case 4:
+            cout << "Books in Sorted Order: ";
+            inorder(root);
+            cout << endl;
+            break;
+
+        case 5:
+            cout << "Enter Range (low high): ";
+            cin >> low >> high;
+            cout << "Books in Given Range: ";
+            rangeQuery(root, low, high);
+            cout << endl;
+            break;
+
+        case 6:
+            cout << "Exiting Program...\n";
+            break;
+
+        default:
+            cout << "Invalid Choice!\n";
+        }
+
+    } while (choice != 6);
+
+    return 0;
+}
